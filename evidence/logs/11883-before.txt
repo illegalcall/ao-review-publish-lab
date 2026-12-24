@@ -1,0 +1,16 @@
+scenario submitstep | build b11883: main just before #11883 (2ef5291470) | tree 2434cb5ade9b
+started 24 Dec 2026 18:03:30 IST | 2.1.358 (Claude Code)
+
+18:03:38 pass 1, run 29cfeaf5-0246-44ed-a0ef-a9b48bf53c74: status=failed reason=turn_ended_without_submit verdict=''
+   12:33:37Z  ao review submit --session lab-1 --run 29cfeaf5-0246-44ed-a0ef-a9b48bf53c74 --verdict approved --body -
+             -> User refused permission to run tool
+
+18:03:41 pass 2, run f01f37dc-db4a-4d59-9423-09f42f98269a: status=failed reason=turn_ended_without_submit verdict=''
+   12:33:40Z  ao review submit --session lab-1 --run f01f37dc-db4a-4d59-9423-09f42f98269a --verdict approved --body -
+             -> User refused permission to run tool
+
+18:03:43 pass 3, run 31157458-8f18-460d-a5c1-de9ab2096c27: status=failed reason=turn_ended_without_submit verdict=''
+   12:33:42Z  ao review submit --session lab-1 --run 31157458-8f18-460d-a5c1-de9ab2096c27 --verdict approved --body -
+             -> User refused permission to run tool
+
+finished 18:03:49

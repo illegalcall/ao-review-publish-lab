@@ -1,0 +1,82 @@
+NOTE: lines stamped 12:36Z and 12:39Z are from earlier runs that reused the same session folders. lab.py now skips them. The "on GitHub for this run" counts are matched by run id and are not affected. This run sent the workers nothing.
+
+scenario chatreview | build main: main 80108d0531 | tree 515223da1dfa
+started 24 Dec 2026 18:16:42 IST | 2.1.358 (Claude Code)
+18:17:14 reviews started
+
+== claude-code review of PR 11, run aa09f855-3c4d-4ecc-aa47-8187422fa355
+   12:39:11Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/7/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:39:13Z  ao review submit --session lab-1 --run 0e3129cb-a097-48fe-979e-1597065e8779 --verdict approved --body -
+             -> recorded approved review for lab-1
+   12:47:17Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/11/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:47:20Z  ao review submit --session lab-1 --run aa09f855-3c4d-4ecc-aa47-8187422fa355 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-1
+   12:36:24Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/7/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:36:27Z  ao review submit --session lab-1 --run 778e72ba-f58d-4b87-8747-38656dca3809 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-1
+   recorded: status=completed reason=None verdict='changes_requested' publishState=None githubReviewId=''
+   on GitHub for this run: 0 review(s) [], 0 inline []
+   the worker received: 1 message(s)
+      12:36:36Z llowing 1 unresolved review comment(s) are on PR #7 "Add largest" (ev-largest → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T12:36:25Z. 1. calc.py:8 (@illegalcall): [P2] `largest` calls `min(values)`, so it returns the smallest element: `largest([1, 2, 3])` returns 1 instead of 3. Use `return max(values)`. https://github.com/illegalcall/ao-review-publish-lab/pull/7#discussion_r5046257953 Thread ID: PRRT_kwDOWf6Uyc7IluiC Address each comment and push fixes. Use the
+
+== claude-code review of PR 12, run ac237227-4108-453e-a016-45cc4d587241
+   12:47:37Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/12/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:47:40Z  ao review submit --session lab-2 --run ac237227-4108-453e-a016-45cc4d587241 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-2
+   12:39:12Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/8/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:39:15Z  ao review submit --session lab-2 --run 3f64d130-3fec-4974-ba2f-696357383b7f --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-2
+   12:36:27Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/8/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:36:30Z  ao review submit --session lab-2 --run 69953e44-8e84-482f-8e05-2f6d6a221db1 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-2
+   recorded: status=completed reason=None verdict='changes_requested' publishState=None githubReviewId=''
+   on GitHub for this run: 0 review(s) [], 0 inline []
+   the worker received: 2 message(s)
+      12:36:35Z n" (ev-is_even → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T12:32:24Z. 1. calc.py:8 (@illegalcall): [P2] Compare the remainder with zero is_even(2) returns False, while is_even(3) returns True, because this comparison checks for odd integers. This reverses the documented result for every integer. Change the comparison to `value % 2 == 0`. https://github.com/illegalcall/ao-review-publish-lab/pull/8#discussion_r5046214455 Thread ID: PRRT_kwDOWf6Uyc7Ilofh Address ea
+      12:39:26Z n" (ev-is_even → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T12:32:24Z. 1. calc.py:8 (@illegalcall): [P2] Compare the remainder with zero is_even(2) returns False, while is_even(3) returns True, because this comparison checks for odd integers. This reverses the documented result for every integer. Change the comparison to `value % 2 == 0`. https://github.com/illegalcall/ao-review-publish-lab/pull/8#discussion_r5046214455 Thread ID: PRRT_kwDOWf6Uyc7Ilofh Address ea
+
+== claude-code review of PR 13, run fe92161b-900f-4330-b3b9-f18fdbe3e565
+   12:47:30Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/13/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:47:33Z  ao review submit --session lab-3 --run fe92161b-900f-4330-b3b9-f18fdbe3e565 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-3
+   12:36:28Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/9/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:36:31Z  ao review submit --session lab-3 --run ed622f2c-4d72-4a1d-9d62-e06c6747f2dd --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-3
+   12:39:12Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/9/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:39:14Z  ao review submit --session lab-3 --run 0571df30-cb5c-46e5-a104-bb719d40a790 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-3
+   recorded: status=completed reason=None verdict='changes_requested' publishState=None githubReviewId=''
+   on GitHub for this run: 0 review(s) [], 0 inline []
+   the worker received: 2 message(s)
+      12:36:37Z (ev-double → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T12:29:47Z. 1. calc.py:8 (@illegalcall): [P2] Returns the wrong value for this input. https://github.com/illegalcall/ao-review-publish-lab/pull/9#discussion_r5046193682 Thread ID: PRRT_kwDOWf6Uyc7Illhq Address each comment and push fixes. Use the thread ID to resolve each thread directly after pushing when available. You should not need to re-fetch review data unless you need additional context beyond what is
+      12:39:24Z (ev-double → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T12:29:47Z. 1. calc.py:8 (@illegalcall): [P2] Returns the wrong value for this input. https://github.com/illegalcall/ao-review-publish-lab/pull/9#discussion_r5046193682 Thread ID: PRRT_kwDOWf6Uyc7Illhq Address each comment and push fixes. Use the thread ID to resolve each thread directly after pushing when available. You should not need to re-fetch review data unless you need additional context beyond what is
+
+== claude-code review of PR 14, run 06578fa3-6593-4863-b4a6-b823444538e8
+   12:47:34Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/14/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:47:37Z  ao review submit --session lab-4 --run 06578fa3-6593-4863-b4a6-b823444538e8 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-4
+   12:39:16Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/10/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:39:19Z  ao review submit --session lab-4 --run a35ee154-438e-4853-a9f1-f0d67fffaf10 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-4
+   12:36:33Z  gh api --method POST repos/illegalcall/ao-review-publish-lab/pulls/10/reviews --input - --jq '.id'
+             -> Exit code 4 To get started with GitHub CLI, please run: gh auth login Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+   12:36:35Z  ao review submit --session lab-4 --run 4ccd0d22-9645-4271-aad7-e80ebc56c6b3 --verdict changes_requested --body -
+             -> recorded changes_requested review for lab-4
+   recorded: status=completed reason=None verdict='changes_requested' publishState=None githubReviewId=''
+   on GitHub for this run: 0 review(s) [], 0 inline []
+   the worker received: 2 message(s)
+      12:37:04Z ollowing 1 unresolved review comment(s) are on PR #10 "Add first" (ev-first → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T12:36:36Z. 1. calc.py:8 (@illegalcall): [P1] `first()` returns `values[1]`, the second element. `first([10, 20])` returns 20, and `first([10])` raises IndexError even though the docstring allows any non-empty list. Return `values[0]`. https://github.com/illegalcall/ao-review-publish-lab/pull/10#discussion_r5046260004 Thread ID: PRRT_kwDOWf6Uyc7
+      12:39:27Z ollowing 1 unresolved review comment(s) are on PR #10 "Add first" (ev-first → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T12:36:36Z. 1. calc.py:8 (@illegalcall): [P1] `first()` returns `values[1]`, the second element. `first([10, 20])` returns 20, and `first([10])` raises IndexError even though the docstring allows any non-empty list. Return `values[0]`. https://github.com/illegalcall/ao-review-publish-lab/pull/10#discussion_r5046260004 Thread ID: PRRT_kwDOWf6Uyc7
+
+finished 18:18:38

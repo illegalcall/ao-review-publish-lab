@@ -1,0 +1,59 @@
+NOTE: this run stopped at 22.5 minutes, before the 10th attempt.
+
+scenario report | build p12184: main 80108d0531 + #12184 (8def6cc0cc) | tree 92a90088e46b
+started 24 Dec 2026 17:57:19 IST | 2.1.358 (Claude Code)
+
+17:57:24 worker lab-1 ran `ao report --done`; project lab has no orchestrator to receive it
+
+-- 17:57:54, 0.5 min after the report
+$ ao doctor   (Deliveries section)
+Deliveries:
+PASS report-deliveries: no stuck or failed report deliveries (7d: 0 acknowledged, 1 pending, 0 failed)
+[exit 0]
+
+-- 18:08:24, 11 min after the report
+$ ao doctor   (Deliveries section)
+Deliveries:
+PASS report-deliveries: no stuck or failed report deliveries (7d: 0 acknowledged, 1 pending, 0 failed)
+[exit 0]
+
+-- 18:19:54, 22.5 min after the report
+$ ao doctor   (Deliveries section)
+Deliveries:
+PASS report-deliveries: no stuck or failed report deliveries (7d: 0 acknowledged, 1 pending, 0 failed)
+[exit 0]
+$ ao report log --session lab-1
+2026-12-24T12:27:26Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending (emitted)
+2026-12-24T12:32:26Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:32:26Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:32:31Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:32:31Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:32:41Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:32:41Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:33:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:33:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:33:41Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:33:41Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:35:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:35:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:37:41Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:37:41Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:43:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:43:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:48:21Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:48:21Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+[exit 0]
+
+18:19:58 started an orchestrator for the project
+$ ao report log --session lab-1 --limit 4
+2026-12-24T12:43:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:43:01Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-24T12:48:21Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  pending -> claimed (claimed)
+2026-12-24T12:48:21Z  rpt_15b8d364-f39f-4a72-b580-34042699a3ac  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+[exit 0]
+$ ao doctor   (Deliveries section)
+Deliveries:
+PASS report-deliveries: no stuck or failed report deliveries (7d: 0 acknowledged, 1 pending, 0 failed)
+[exit 0]
+
+finished 18:20:55

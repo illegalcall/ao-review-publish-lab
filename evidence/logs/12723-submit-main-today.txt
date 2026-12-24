@@ -1,0 +1,12 @@
+scenario submit | build tip: main 1d59aae0ce | tree 7e97b5806552
+started 24 Dec 2026 18:41:58 IST | 2.1.358 (Claude Code)
+PR 9 before: 5 reviews on GitHub
+
+1. The reviewer could not post, so it submits without a review id (all this build offers):
+$ ao review submit --session lab-1 --verdict changes_requested --body ~/.ao/dev/ao179-evidence/runs/submit-tip/body.md --run 1231253a-edbc-4ebb-a95d-482b1b0db06d
+recorded changes_requested review for lab-1
+[exit 0]
+   recorded: verdict=changes_requested publishState=None githubReviewId=''
+   on GitHub for this run: 0 review(s), 0 inline comment(s) []
+
+finished 18:42:39

@@ -1,0 +1,25 @@
+NOTE: in this run the long command worker never received its prompt (cause unknown, also seen once on main), so it is not a control here. See run 2.
+
+scenario quiet | build f12180: main 80108d0531 + #12180 (1776e95fc8) | tree 04ea42544ca0
+started 24 Dec 2026 18:29:09 IST | 2.1.358 (Claude Code)
+!! 18:30:42 timed out waiting for both silent turns and the command to start
+
+18:30:42 the model server accepted both silent requests and will never answer
+time      min  silent (terminal)                 silent (chat)                     long command (terminal)           finished (terminal)
+18:30:42    0  active                            active                            idle                              idle
+18:31:42    1  active                            active                            idle                              idle
+18:32:42    2  active                            active                            idle                              idle
+18:33:42    3  active                            active                            idle                              idle
+18:34:42    4  active                            active                            idle                              idle
+18:35:42    5  active                            active                            idle                              idle
+18:36:42    6  active                            active                            idle                              idle
+18:37:42    7  active                            active                            idle                              idle
+18:38:42    8  active                            active                            idle                              idle
+18:39:42    9  active QUIET 10.5 min             active QUIET 10.5 min             idle                              idle
+18:40:42   10  active QUIET 11.5 min             active QUIET 11.5 min             idle                              idle
+18:41:42   11  active QUIET 12.5 min             active QUIET 12.5 min             idle                              idle
+18:42:42   12  active QUIET 13.5 min             active QUIET 13.5 min             idle                              idle
+
+processes of this lab still running (nothing was stopped): 10
+
+finished 18:43:28

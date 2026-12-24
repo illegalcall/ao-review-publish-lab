@@ -1,0 +1,22 @@
+scenario quiet | build main: main 80108d0531 | tree 515223da1dfa
+started 24 Dec 2026 18:29:08 IST | 2.1.358 (Claude Code)
+
+18:29:14 the model server accepted both silent requests and will never answer
+time      min  silent (terminal)                 silent (chat)                     long command (terminal)           finished (terminal)
+18:29:14    0  active                            active                            active                            active
+18:30:14    1  active                            active                            active                            idle
+18:31:14    2  active                            active                            active                            idle
+18:32:14    3  active                            active                            active                            idle
+18:33:14    4  active                            active                            active                            idle
+18:34:14    5  active                            active                            active                            idle
+18:35:14    6  active                            active                            active                            idle
+18:36:14    7  active                            active                            active                            idle
+18:37:14    8  active                            active                            active                            idle
+18:38:14    9  active                            active                            active                            idle
+18:39:14   10  active                            active                            active                            idle
+18:40:14   11  active                            active                            active                            idle
+18:41:14   12  active                            active                            active                            idle
+
+processes of this lab still running (nothing was stopped): 10
+
+finished 18:41:55

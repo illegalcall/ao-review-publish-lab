@@ -2,7 +2,7 @@
 """Runs one scenario against one build and writes a transcript.
 
 Usage: lab.py <limit|quiet|report> <build> <port> [--hold <file>]
-       lab.py <submit|submitstep|reviewers|chatreview> <build> <port> --prs 7,8
+       lab.py <submit|submitstep|anchors|reviewers|chatreview> <build> <port> --prs 7,8
 Real daemon and real agents. limit, quiet, report, submit and submitstep use a local model server; reviewers and
 chatreview use the real Claude and Codex accounts. Nothing is written to a database by hand.
 """
@@ -153,7 +153,7 @@ else:
 
 procs = [
     subprocess.Popen(["node", str(E / "model.mjs"), str(model_port), str(run / "model.log"), str(run / "recovered")],
-                     env={**os.environ, "LAB_REVIEWER": "submit" if scenario == "submitstep" else ""}),
+                     env={**os.environ, "LAB_REVIEWER": {"submitstep": "submit", "anchors": "anchors"}.get(scenario, "")}),
     subprocess.Popen([str(AO), "daemon"], env=env, stdout=open(run / "daemon.log", "w"), stderr=subprocess.STDOUT, start_new_session=True),
 ]
 
@@ -315,16 +315,21 @@ try:
             time.sleep(5)
             result(run_id)
 
-    if scenario == "submitstep":
+    if scenario in ("submitstep", "anchors"):
         worker = spawn("Reviewed worker", "tui", "", prs[0])
         wait_for("the worker to answer", lambda: session(worker)["activity"]["state"] == "idle", 60)
-        for attempt in range(1, 4):
+        for attempt in range(1, 4 if scenario == "submitstep" else 2):
             run_id = trigger(worker, "claude-code")
             wait_for("the review to end", lambda: review_run(worker, run_id).get("status") in ("completed", "failed"), 60)
             got = review_run(worker, run_id)
             say(f"\n{clock()} pass {attempt}, run {run_id}: status={got.get('status')} reason={got.get('failureReason')} verdict={got.get('verdict')!r}")
             for at, cmd, res in [r for r in reviewer_commands(worker) if run_id in r[1]]:
                 say(f"   {at}Z  {cmd}\n             -> {res}")
+            if scenario == "anchors":
+                reviews, comments = on_github(prs[0], run_id)
+                say(f"   on GitHub for this run: {len(reviews)} review(s) {[x['html_url'] for x in reviews]}")
+                for c in comments:
+                    say(f"      {c['side']} {c['path']}:{c['line'] or c['original_line']}  {c['body'].splitlines()[0]}")
 
     if real_agents:
         plan = [("claude-code", n) for n in prs] if scenario == "chatreview" else [("claude-code", prs[0]), ("codex", prs[1])]
@@ -358,6 +363,3 @@ finally:
         if p.poll() is None:
             p.send_signal(signal.SIGTERM)
     say(f"\nfinished {clock()}")
-
-while scenario == "limit" and build == "main" and (E / "keep-slot").exists():
-    time.sleep(1)

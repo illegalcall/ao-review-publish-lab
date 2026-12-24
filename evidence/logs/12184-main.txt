@@ -1,0 +1,36 @@
+NOTE: this run used an earlier version of lab.py that sampled at 0.5, 11 and 22.5 minutes.
+
+scenario report | build main: main 80108d0531 | tree 515223da1dfa
+started 24 Dec 2026 17:57:18 IST | 2.1.358 (Claude Code)
+
+17:57:22 worker lab-1 ran `ao report --done`; project lab has no orchestrator to receive it
+
+-- 17:57:52, 0.5 min after the report
+$ ao doctor   (Deliveries section)
+(ao doctor has no Deliveries section)
+[exit 0]
+
+-- 18:08:22, 11 min after the report
+$ ao doctor   (Deliveries section)
+(ao doctor has no Deliveries section)
+[exit 0]
+
+-- 18:19:52, 22.5 min after the report
+$ ao doctor   (Deliveries section)
+(ao doctor has no Deliveries section)
+[exit 0]
+$ ao report log --session lab-1
+unknown flag: --session
+hint: run `ao report --help` to see the flags
+[exit 2]
+
+18:19:55 started an orchestrator for the project
+$ ao report log --session lab-1 --limit 4
+unknown flag: --session
+hint: run `ao report --help` to see the flags
+[exit 2]
+$ ao doctor   (Deliveries section)
+(ao doctor has no Deliveries section)
+[exit 0]
+
+finished 18:20:52

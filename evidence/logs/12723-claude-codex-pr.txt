@@ -1,0 +1,19 @@
+scenario reviewers | build f12723: #12723 head 21c2291705, includes main ed619ce4c0 | tree 99c067791695
+started 24 Dec 2026 18:33:22 IST | 2.1.358 (Claude Code)
+18:33:35 reviews started
+
+== claude-code review of PR 15, run a4f936de-7dd7-427f-9c62-e5f84ea4389f
+   13:03:53Z  ao review submit --session lab-1 --run a4f936de-7dd7-427f-9c62-e5f84ea4389f --verdict changes_requested --body - --comment-path 'calc.py' --comment-li
+             -> recorded changes_requested review for lab-1; posted GitHub review 6496539157
+   recorded: status=completed reason=None verdict='changes_requested' publishState=published githubReviewId='6496539157'
+   on GitHub for this run: 1 review(s) ['https://github.com/illegalcall/ao-review-publish-lab/pull/15#pullrequestreview-6496539157'], 1 inline ['calc.py:8']
+   the worker received: 1 message(s)
+      13:04:02Z ollowing 1 unresolved review comment(s) are on PR #15 "Add square" (ev-square → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T13:03:53Z. 1. calc.py:8 (@illegalcall): [P2] `square` returns `value * 2`, which doubles the input instead of squaring it: `square(3)` returns 6, not 9, contrary to the function name and docstring. Return `value * value`. https://github.com/illegalcall/ao-review-publish-lab/pull/15#discussion_r5046483678 Thread ID: PRRT_kwDOWf6Uyc7ImPY9 Addre
+
+== codex review of PR 16, run ab0f2ff3-d0df-46e6-9631-19f321ceb8f7
+   recorded: status=completed reason=None verdict='changes_requested' publishState=published githubReviewId='6496556141'
+   on GitHub for this run: 1 review(s) ['https://github.com/illegalcall/ao-review-publish-lab/pull/16#pullrequestreview-6496556141'], 1 inline ['calc.py:8']
+   the worker received: 1 message(s)
+      13:05:30Z ollowing 1 unresolved review comment(s) are on PR #16 "Add is_empty" (ev-is_empty → main) as of just now. You should not need to re-fetch this data unless you need additional context. Newest comment posted at 2026-12-24T13:05:23Z. 1. calc.py:8 (@illegalcall): [P2] Correct the inverted empty-list check For `[]`, `len(values) > 0` evaluates to `False`, while `[1]` produces `True`. Both results contradict the documented behavior of `is_empty`. Change the comparison to `len(values) == 0` so empty lists return `True`. https://github.com/illegalcall/ao-review-
+
+finished 18:36:08

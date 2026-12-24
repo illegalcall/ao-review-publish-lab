@@ -1,0 +1,45 @@
+node:events:487
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use 127.0.0.1:5311
+    at Server.setupListenHandle [as _listen2] (node:net:2008:16)
+    at listenInCluster (node:net:2065:12)
+    at node:net:2274:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:2044:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -48,
+  syscall: 'listen',
+  address: '127.0.0.1',
+  port: 5311
+}
+
+Node.js v26.3.0
+scenario limit | build p12177: main 80108d0531 + #12177 (61647c73a6) | tree 695c49607b5f
+started 24 Dec 2026 18:08:35 IST | 2.1.358 (Claude Code)
+
+HTTP answers the model server gave Claude Code:
+  2026-12-24T12:38:38.201Z HTTP 429 [1308][Usage limit reached for 5 hour. Your limit will reset at 2026-12-24 20:54:16]
+  2026-12-24T12:38:38.342Z HTTP 429 [1308][Usage limit reached for 5 hour. Your limit will reset at 2026-12-24 20:54:16]
+  2026-12-24T12:38:38.501Z HTTP 429 [1302][Rate limit reached for requests]
+
+-- 18:08:47 what Orchestrator says about each worker
+5-hour limit (terminal)    state=idle     status=Idle     usageLimit={"reason": "Rate limit (429)", "resetText": "2026-12-24 20:54:16"}
+rate limit (terminal)      state=idle     status=Idle     usageLimit={"reason": "Rate limit (429)"}
+finished (terminal)        state=idle     status=Idle     usageLimit=null
+5-hour limit (chat)        state=idle     status=Idle     usageLimit={"reason": "Usage limit (429)", "resetText": "2026-12-24 20:54:16"}
+finished (chat)            state=idle     status=Idle     usageLimit=null
+!! 18:12:48 timed out waiting for the screenshot
+!! 18:13:49 timed out waiting for both limited workers to answer again
+
+-- 18:13:57 after the limit reset and one new message to each limited worker
+5-hour limit (terminal)    state=active   status=Working  usageLimit=null
+rate limit (terminal)      state=idle     status=Idle     usageLimit={"reason": "Rate limit (429)"}
+finished (terminal)        state=idle     status=Idle     usageLimit=null
+5-hour limit (chat)        state=active   status=Working  usageLimit=null
+finished (chat)            state=idle     status=Idle     usageLimit=null
+
+finished 18:14:22

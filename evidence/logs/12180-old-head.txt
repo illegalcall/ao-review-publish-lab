@@ -1,0 +1,22 @@
+scenario quiet | build p12180: main 80108d0531 + #12180 (1af8723d72) | tree abd1d091b103
+started 24 Dec 2026 17:57:59 IST | 2.1.358 (Claude Code)
+
+17:58:07 the model server accepted both silent requests and will never answer
+time      min  silent (terminal)                 silent (chat)                     long command (terminal)           finished (terminal)
+17:58:08    0  active                            active                            active                            idle
+17:59:08    1  active                            active                            active                            idle
+18:00:08    2  active                            active                            active                            idle
+18:01:08    3  active                            active                            active                            idle
+18:02:08    4  active                            active                            active                            idle
+18:03:08    5  active                            active                            active                            idle
+18:04:08    6  active                            active                            active                            idle
+18:05:08    7  active                            active                            active                            idle
+18:06:08    8  active                            active                            active                            idle
+18:07:08    9  active                            active                            active                            idle
+18:08:08   10  active QUIET 10.1 min             active                            active                            idle
+18:09:08   11  active QUIET 11.1 min             active                            active                            idle
+18:10:08   12  active QUIET 12.1 min             active                            active                            idle
+
+processes of this lab still running (nothing was stopped): 10
+
+finished 18:10:43

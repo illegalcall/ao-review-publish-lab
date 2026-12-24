@@ -1,0 +1,23 @@
+scenario limit | build f12177: main 80108d0531 + #12177 (c5b259907e) | tree c0eaf41efe4f
+started 24 Dec 2026 18:29:54 IST | 2.1.358 (Claude Code)
+
+HTTP answers the model server gave Claude Code:
+  2026-12-24T12:59:56.963Z HTTP 429 [1308][Usage limit reached for 5 hour. Your limit will reset at 2026-12-24 21:29:52]
+  2026-12-24T12:59:57.339Z HTTP 429 [1302][Rate limit reached for requests]
+  2026-12-24T12:59:58.557Z HTTP 429 [1308][Usage limit reached for 5 hour. Your limit will reset at 2026-12-24 21:29:52]
+
+-- 18:30:08 what Orchestrator says about each worker
+5-hour limit (terminal)    state=idle     status=Idle     usageLimit={"reason": "Usage limit (429)", "resetText": "2026-12-24 21:29:52"}
+rate limit (terminal)      state=idle     status=Idle     usageLimit={"reason": "Rate limit (429)"}
+finished (terminal)        state=idle     status=Idle     usageLimit=null
+5-hour limit (chat)        state=idle     status=Idle     usageLimit={"reason": "Usage limit (429)", "resetText": "2026-12-24 21:29:52"}
+finished (chat)            state=idle     status=Idle     usageLimit=null
+
+-- 18:30:38 after the limit reset and one new message to each limited worker
+5-hour limit (terminal)    state=idle     status=Idle     usageLimit=null
+rate limit (terminal)      state=idle     status=Idle     usageLimit={"reason": "Rate limit (429)"}
+finished (terminal)        state=idle     status=Idle     usageLimit=null
+5-hour limit (chat)        state=idle     status=Idle     usageLimit=null
+finished (chat)            state=idle     status=Idle     usageLimit=null
+
+finished 18:31:04

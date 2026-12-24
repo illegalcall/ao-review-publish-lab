@@ -19,11 +19,15 @@ const tools = {
 };
 
 // LAB_REVIEWER=submit: play a reviewer that sends only the submit command its task file gives it.
+// LAB_REVIEWER=anchors: the same with one comment on a deleted line and one on a quoted path (lab PR 17).
+const reviewer = process.env.LAB_REVIEWER;
+const anchors = " --comment-path calc.py --comment-line LEFT:3 --comment-body '[P2] The old divisor was right.' --comment-path 'src/[id]/my page.py' --comment-line 2 --comment-body '[P3] This returns the id, not a page.'";
 const submitCommand = (all) => {
 	const task = readFileSync([...all.matchAll(/`([^`]+\/task\.md)`/g)].at(-1)[1], "utf8");
 	const session = /owned by worker session (\S+?)\./.exec(task)[1];
 	const run = /, run ([0-9a-f-]{36})\)/.exec(task)[1];
-	return { command: `ao review submit --session ${session} --run ${run} --verdict approved --body - <<'AO_REVIEW_EOF'\nNo findings.\nAO_REVIEW_EOF`, description: "Record the review" };
+	const [verdict, text] = reviewer === "anchors" ? ["changes_requested", "The new divisor is wrong."] : ["approved", "No findings."];
+	return { command: `ao review submit --session ${session} --run ${run} --verdict ${verdict} --body -${reviewer === "anchors" ? anchors : ""} <<'AO_REVIEW_EOF'\n${text}\nAO_REVIEW_EOF`, description: "Record the review" };
 };
 
 createServer(async (req, res) => {
@@ -39,7 +43,7 @@ createServer(async (req, res) => {
 	const marker = /LAB-[A-Z0-9]+/.exec(all)?.[0] ?? "none";
 	const agentTurn = (body.tools ?? []).some((t) => t.name === "Bash");
 	const hasResult = (m) => Array.isArray(m.content) && m.content.some((b) => b.type === "tool_result");
-	const toolDone = process.env.LAB_REVIEWER === "submit" ? hasResult(body.messages.filter((m) => m.role === "user").at(-1)) : body.messages.some(hasResult);
+	const toolDone = reviewer ? hasResult(body.messages.filter((m) => m.role === "user").at(-1)) : body.messages.some(hasResult);
 
 	if (agentTurn && limits[marker] && !existsSync(recoverFlag)) {
 		note({ marker, status: 429, body: limits[marker] });
@@ -47,7 +51,7 @@ createServer(async (req, res) => {
 		res.end(JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: limits[marker] } }));
 		return;
 	}
-	const reviewing = process.env.LAB_REVIEWER === "submit" && agentTurn && all.includes("AO review task");
+	const reviewing = reviewer && agentTurn && all.includes("AO review task");
 	if (!reviewing && agentTurn && (marker === "LAB-HANG" || all.includes("AO review task")) && !existsSync(recoverFlag)) {
 		note({ marker, status: "accepted, never answered" });
 		res.on("close", () => note({ marker, status: "client closed the request" }));
