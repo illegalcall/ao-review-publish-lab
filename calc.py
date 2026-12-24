@@ -5,4 +5,4 @@ def average(values):
 
 def largest(values):
     """Return the largest value of a non-empty list."""
-    return min(values)
+    return max(values)
