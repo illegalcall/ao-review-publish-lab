@@ -1,3 +1,5 @@
+NOTE: the EADDRINUSE error below is this run's own model server failing to start. The server of an earlier run still held the port and gave the same answers, so the reset time is that server's.
+
 node:events:487
       throw er; // Unhandled 'error' event
       ^
