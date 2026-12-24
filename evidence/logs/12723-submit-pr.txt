@@ -1,34 +1,34 @@
-scenario submit | build f12723: #12723 head 21c2291705, includes main ed619ce4c0 | tree 99c067791695
-started 24 Dec 2026 18:36:15 IST | 2.1.358 (Claude Code)
-PR 9 before: 3 reviews on GitHub
+scenario submit | build g12723: #12723 head a40b720b81 | tree 253feac8d877
+started 24 Dec 2026 19:13:41 IST | 2.1.358 (Claude Code)
+PR 9 before: 5 reviews on GitHub
 
 1. Submit with a comment on a line that is not in the diff:
-$ ao review submit --session lab-1 --verdict changes_requested --body ~/.ao/dev/ao179-evidence/runs/submit-f12723/body.md --run f2399486-7b28-4622-97f5-9f2885182ae8 --comment-path calc.py --comment-line 999 --comment-body [P2] Returns the wrong value for this input.
+$ ao review submit --session lab-1 --verdict changes_requested --body ~/.ao/dev/ao179-evidence/runs/submit-g12723/body.md --run 8949d60e-eca6-4b7e-a82d-1068ed356c2a --comment-path calc.py --comment-line 999 --comment-body [P2] Returns the wrong value for this input.
 recorded changes_requested review for lab-1, but GitHub refused the review: scm: provider rejected mutation: github scm: 422 Unprocessable Entity. If it names an inline comment, fix that comment (its line must be in the PR diff) and run the same command again
 [exit 1]
    recorded: verdict=changes_requested publishState=failed githubReviewId=''
    on GitHub for this run: 0 review(s), 0 inline comment(s) []
 
 2. Same command with the line corrected:
-$ ao review submit --session lab-1 --verdict changes_requested --body ~/.ao/dev/ao179-evidence/runs/submit-f12723/body.md --run f2399486-7b28-4622-97f5-9f2885182ae8 --comment-path calc.py --comment-line 8 --comment-body [P2] Returns the wrong value for this input.
-recorded changes_requested review for lab-1; posted GitHub review 6496567483
+$ ao review submit --session lab-1 --verdict changes_requested --body ~/.ao/dev/ao179-evidence/runs/submit-g12723/body.md --run 8949d60e-eca6-4b7e-a82d-1068ed356c2a --comment-path calc.py --comment-line 8 --comment-body [P2] Returns the wrong value for this input.
+recorded changes_requested review for lab-1; posted GitHub review 6496945591
 [exit 0]
-   recorded: verdict=changes_requested publishState=published githubReviewId='6496567483'
+   recorded: verdict=changes_requested publishState=published githubReviewId='6496945591'
    on GitHub for this run: 1 review(s), 1 inline comment(s) ['calc.py:8']
 
 3. The same command once more:
-$ ao review submit --session lab-1 --verdict changes_requested --body ~/.ao/dev/ao179-evidence/runs/submit-f12723/body.md --run f2399486-7b28-4622-97f5-9f2885182ae8 --comment-path calc.py --comment-line 8 --comment-body [P2] Returns the wrong value for this input.
-recorded changes_requested review for lab-1; posted GitHub review 6496567483
+$ ao review submit --session lab-1 --verdict changes_requested --body ~/.ao/dev/ao179-evidence/runs/submit-g12723/body.md --run 8949d60e-eca6-4b7e-a82d-1068ed356c2a --comment-path calc.py --comment-line 8 --comment-body [P2] Returns the wrong value for this input.
+recorded changes_requested review for lab-1; posted GitHub review 6496945591
 [exit 0]
-   recorded: verdict=changes_requested publishState=published githubReviewId='6496567483'
+   recorded: verdict=changes_requested publishState=published githubReviewId='6496945591'
    on GitHub for this run: 1 review(s), 1 inline comment(s) ['calc.py:8']
 
 4. A new pass, submitted by 4 processes at the same moment:
-   recorded changes_requested review for lab-1; posted GitHub review 6496568590 [exit 0]
+   recorded changes_requested review for lab-1; posted GitHub review 6496946974 [exit 0]
+   review: invalid input: no submittable review runs in submission (superseded: a28c010f-8d50-4101-8dba-67b130a3cb47) (REVIEW_INVALID) [request mac/j9N4qxVOMe-000036] [exit 1]
+   review: invalid input: no submittable review runs in submission (superseded: a28c010f-8d50-4101-8dba-67b130a3cb47) (REVIEW_INVALID) [request mac/j9N4qxVOMe-000035] [exit 1]
    recorded changes_requested review for lab-1, but its GitHub post is still in progress. Wait a few seconds and run the same command again [exit 1]
-   recorded changes_requested review for lab-1, but its GitHub post is still in progress. Wait a few seconds and run the same command again [exit 1]
-   review: invalid input: no submittable review runs in submission (superseded: 7588fe83-a5b6-4681-90fc-7e39150ef213) (REVIEW_INVALID) [request mac/x8RQxN6mmD-000033] [exit 1]
-   recorded: verdict=changes_requested publishState=published githubReviewId='6496568590'
+   recorded: verdict=changes_requested publishState=published githubReviewId='6496946974'
    on GitHub for this run: 1 review(s), 1 inline comment(s) ['calc.py:8']
 
-finished 18:36:50
+finished 19:14:21

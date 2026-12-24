@@ -350,7 +350,7 @@ try:
             msgs = [m for m in worker_messages(w) if "lab session" not in m[1]]
             say(f"   the worker received: {len(msgs)} message(s)")
             for at, t in msgs:
-                say(f"      {at}Z {' '.join(t.split())[200:760]}")
+                say(f"      {at}Z {' '.join(t.split())}")
 finally:
     try:
         for s in api("sessions").get("sessions", []):
