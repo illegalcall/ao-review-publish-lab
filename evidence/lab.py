@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Runs one scenario against one build and writes a transcript.
 
-Usage: lab.py <limit|quiet|report> <build> <port> [--hold <file>]
+Usage: lab.py <limit|quiet|busy|report> <build> <port> [--hold <file>]
        lab.py <submit|submitstep|anchors|reviewers|chatreview> <build> <port> --prs 7,8
-Real daemon and real agents. limit, quiet, report, submit and submitstep use a local model server; reviewers and
+Real daemon and real agents. limit, quiet, busy, report, submit and submitstep use a local model server; reviewers and
 chatreview use the real Claude and Codex accounts. Nothing is written to a database by hand.
 """
 import json, os, re, shutil, signal, subprocess, sys, time, urllib.request
@@ -40,12 +40,31 @@ model_port = port + 1000
 env = {
     "HOME": str(HOME), "USER": os.environ["USER"], "LOGNAME": os.environ["USER"], "SHELL": "/bin/zsh",
     "TERM": "xterm-256color", "LANG": "en_US.UTF-8", "TMPDIR": os.environ.get("TMPDIR", "/tmp"),
-    "PATH": f"{HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "PATH": f"{HOME}/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
     "AO_DATA_DIR": str(run / "data"), "AO_RUN_FILE": str(run / "run/running.json"), "AO_PORT": str(port),
     "AO_TMUX_SOCKET_NAME": f"aolab{port}", "AO_ACP_RUNTIME_DIR": str((E / "acp-runtime").resolve()),
     "AO_ALLOWED_ORIGINS": f"http://127.0.0.1:{port + 2000}",
     "CLAUDE_CONFIG_DIR": str(run / "claude"), "GH_CONFIG_DIR": str(run / "gh"),
 }
+if scenario == "busy":
+    # Pi and Codex get their own config folders that point at the local model server.
+    for d in ("pi", "codex"):
+        (run / d).mkdir()
+    (run / "pi/models.json").write_text(json.dumps({"providers": {"anthropic": {"baseUrl": f"http://127.0.0.1:{model_port}"}}}))
+    (run / "pi/settings.json").write_text(json.dumps({"defaultProvider": "anthropic", "defaultModel": "claude-sonnet-4-5", "defaultProjectTrust": "always"}))
+    (run / "pi/auth.json").write_text(json.dumps({"anthropic": {"type": "api_key", "key": KEY}}))
+    (run / "codex/auth.json").write_text(json.dumps({"auth_mode": "apikey", "OPENAI_API_KEY": "sk-lab"}))
+    (run / "codex/config.toml").write_text(f"""model = "lab-model"
+model_provider = "lab"
+check_for_update_on_startup = false
+[model_providers.lab]
+name = "lab"
+base_url = "http://127.0.0.1:{model_port}/v1"
+wire_api = "responses"
+[tui]
+show_tooltips = {os.environ.get("LAB_CODEX_TIPS", "true")}
+""")
+    env.update(CODEX_HOME=str(run / "codex"))
 if real_agents:
     account = os.environ["LAB_CLAUDE_CONFIG_DIR"]
     env.update(CLAUDE_CONFIG_DIR=account, CLAUDE_SECURESTORAGE_CONFIG_DIR=account)
@@ -158,9 +177,11 @@ procs = [
 ]
 
 
-def spawn(name, mode, marker, pr=None):
+def spawn(name, mode, marker, pr=None, harness="claude-code"):
+    # The daemon's OMP model lookup moves Pi's settings.json away, so Pi is told its model here.
+    model = ["--model", "anthropic/claude-sonnet-4-5"] if harness == "pi" else []
     claim = ["--claim-pr", f"https://github.com/{REPO}/pull/{pr}"] if pr else []
-    text, _ = ao("spawn", "--project", "lab", "--name", name, "--harness", "claude-code", "--mode", mode, *claim,
+    text, _ = ao("spawn", "--project", "lab", "--name", name, "--harness", harness, "--mode", mode, *model, *claim,
                  "--permission", "bypass-permissions", "--prompt", f"{marker}: please do the task." if not pr else "LAB-OK: this is a lab session. Change no files. Reply with the word OK.", check=True)
     return re.search(r"spawned session (\S+)", text).group(1)
 
@@ -198,7 +219,8 @@ try:
     if not real_agents:
         ao("project", "set-config", "lab", *[f"--env={k}={v}" for k, v in {
         "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{model_port}", "ANTHROPIC_API_KEY": KEY,
-        "API_TIMEOUT_MS": "7200000", "BASH_MAX_TIMEOUT_MS": "3600000"}.items()], check=True)
+        "API_TIMEOUT_MS": "7200000", "BASH_MAX_TIMEOUT_MS": "3600000",
+        **({"PI_CODING_AGENT_DIR": str(run / "pi"), "CODEX_HOME": str(run / "codex")} if scenario == "busy" else {})}.items()], check=True)
 
     if scenario == "limit":
         workers = {"5-hour limit (terminal)": spawn("Limit terminal", "tui", "LAB-1308"), "rate limit (terminal)": spawn("Rate terminal", "tui", "LAB-1302"),
@@ -229,10 +251,24 @@ try:
         time.sleep(8)
         table("after the limit reset and one new message to each limited worker")
 
-    if scenario == "quiet":
+    if scenario in ("quiet", "busy"):
         workers = {"silent (terminal)": spawn("Silent terminal", "tui", "LAB-HANG"), "silent (chat)": spawn("Silent chat", "chat", "LAB-HANG"),
                    "long command (terminal)": spawn("Long command", "tui", "LAB-TOOL"), "finished (terminal)": spawn("Finished", "tui", "LAB-OK")}
         wait_for("both silent turns and the command to start", lambda: sum(e["marker"] == "LAB-HANG" for e in model_log()) >= 2 and any(e["marker"] == "LAB-TOOL" for e in model_log()), 90)
+        if scenario == "busy":
+            workers.pop("finished (terminal)")
+            for harness in ("claude-code", "pi", "codex"):
+                workers[f"busy {harness} (terminal)"] = spawn(f"Busy {harness}", "tui", "LAB-BUSY", harness=harness)
+
+            def steps():
+                got = [e for e in model_log() if e["marker"] == "LAB-BUSY" and e.get("agentTurn")]
+                return {"codex": sum(e.get("api") == "responses" for e in got), "pi": sum(e.get("model") == "claude-sonnet-4-5" for e in got),
+                        "claude-code": sum(e.get("api") != "responses" and e.get("model") != "claude-sonnet-4-5" for e in got)}
+
+            wait_for("each busy worker to run its second command", lambda: all(n >= 2 for n in steps().values()), 90)
+            say(f"commands started: {steps()}")
+            if steps()["codex"] < 2:
+                raise SystemExit("setup failed")
         t0 = time.time()
         say(f"\n{clock()} the model server accepted both silent requests and will never answer")
         say(f"{'time':9}{'min':>4}  " + "".join(f"{l:34}" for l in workers))
@@ -245,11 +281,13 @@ try:
                 silent = a.get("turnSilentForMs", session(sid).get("turnSilentForMs"))
                 cells.append(f"{a['state']}" + (f" QUIET {silent / 60000:.1f} min" if stalled else ""))
             say(f"{clock():9}{minute:4.0f}  " + "".join(f"{c:34}" for c in cells))
-            if minute >= 12:
+            if minute >= float(os.environ.get("LAB_MINUTES", 12)):
                 break
             time.sleep(60 - (time.time() - t0) % 60)
+        if scenario == "busy":
+            say(f"\ncommands each busy worker started, about one every 25 seconds: {steps()}")
         say("\nturnSilentForMs as the daemon sends it, read every 10 seconds:")
-        for _ in range(8):
+        for _ in range(1 if "LAB_MINUTES" in os.environ else 8):
             say(f"{clock():9}" + "".join(f"{l}: {session(workers[l]).get('turnSilentForMs') or session(workers[l])['activity'].get('turnSilentForMs')}    " for l in ("silent (terminal)", "silent (chat)")))
             time.sleep(10)
         alive = subprocess.run(["pgrep", "-f", str(run / "data")], capture_output=True, text=True).stdout.split()

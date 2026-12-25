@@ -30,9 +30,36 @@ const submitCommand = (all) => {
 	return { command: `ao review submit --session ${session} --run ${run} --verdict ${verdict} --body -${reviewer === "anchors" ? anchors : ""} <<'AO_REVIEW_EOF'\n${text}\nAO_REVIEW_EOF`, description: "Record the review" };
 };
 
+// LAB-BUSY never finishes: every answer is another short command.
+const busyCommand = "sleep 25";
+const sse = (res) => {
+	res.writeHead(200, { "content-type": "text/event-stream" });
+	return (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+};
+// The part of the OpenAI Responses API that Codex needs.
+const responses = (body, res) => {
+	const marker = /LAB-[A-Z0-9]+/.exec(JSON.stringify(body.input))?.[0] ?? "none";
+	const names = (body.tools ?? []).map((t) => t.name ?? t.type);
+	const name = ["exec_command", "shell_command", "shell"].find((n) => names.includes(n));
+	const args = name === "exec_command" ? { cmd: busyCommand, yield_time_ms: 30000 } : { command: name === "shell" ? ["bash", "-lc", busyCommand] : busyCommand };
+	const id = String(Date.now());
+	const item = marker === "LAB-BUSY" && name
+		? { type: "function_call", id: `fc_${id}`, call_id: `call_${id}`, name, arguments: JSON.stringify(args), status: "completed" }
+		: { type: "message", id: `msg_${id}`, role: "assistant", status: "completed", content: [{ type: "output_text", text: "Done.", annotations: [] }] };
+	note({ marker, api: "responses", status: 200, agentTurn: Boolean(name), tools: names, answer: name && marker === "LAB-BUSY" ? busyCommand : "Done." });
+	const send = sse(res);
+	const usage = { input_tokens: 1, input_tokens_details: { cached_tokens: 0 }, output_tokens: 1, output_tokens_details: { reasoning_tokens: 0 }, total_tokens: 2 };
+	send("response.created", { response: { id: `resp_${id}`, status: "in_progress", output: [] } });
+	send("response.output_item.added", { output_index: 0, item });
+	send("response.output_item.done", { output_index: 0, item });
+	send("response.completed", { response: { id: `resp_${id}`, status: "completed", output: [item], usage } });
+	res.end();
+};
+
 createServer(async (req, res) => {
 	let raw = "";
 	for await (const chunk of req) raw += chunk;
+	if (req.method === "POST" && req.url.startsWith("/v1/responses")) return responses(JSON.parse(raw), res);
 	if (req.method !== "POST" || !req.url.startsWith("/v1/messages") || req.url.includes("count_tokens")) {
 		res.writeHead(200, { "content-type": "application/json" });
 		res.end(JSON.stringify({ input_tokens: 10, data: [] }));
@@ -41,7 +68,8 @@ createServer(async (req, res) => {
 	const body = JSON.parse(raw);
 	const all = body.messages.map((m) => textOf(m.content)).join("\n");
 	const marker = /LAB-[A-Z0-9]+/.exec(all)?.[0] ?? "none";
-	const agentTurn = (body.tools ?? []).some((t) => t.name === "Bash");
+	const shell = (body.tools ?? []).find((t) => /^(bash|shell)$/i.test(t.name))?.name;
+	const agentTurn = Boolean(shell);
 	const hasResult = (m) => Array.isArray(m.content) && m.content.some((b) => b.type === "tool_result");
 	const toolDone = reviewer ? hasResult(body.messages.filter((m) => m.role === "user").at(-1)) : body.messages.some(hasResult);
 
@@ -57,12 +85,13 @@ createServer(async (req, res) => {
 		res.on("close", () => note({ marker, status: "client closed the request" }));
 		return;
 	}
-	const tool = reviewing ? submitCommand(all) : tools[marker];
-	const useTool = agentTurn && tool && !toolDone;
-	const block = useTool ? { type: "tool_use", id: `toolu_${Date.now()}`, name: "Bash", input: {} } : { type: "text", text: "" };
+	const busy = marker === "LAB-BUSY";
+	const tool = reviewing ? submitCommand(all) : busy ? { command: busyCommand, description: "Run one step of the build" } : tools[marker];
+	const useTool = agentTurn && tool && (busy || !toolDone);
+	const block = useTool ? { type: "tool_use", id: `toolu_${Date.now()}`, name: shell, input: {} } : { type: "text", text: "" };
 	const delta = useTool ? { type: "input_json_delta", partial_json: JSON.stringify(tool) } : { type: "text_delta", text: "Done." };
 	const stop = useTool ? "tool_use" : "end_turn";
-	note({ marker, status: 200, agentTurn, answer: useTool ? tool.command : "Done." });
+	note({ marker, status: 200, agentTurn, model: body.model, answer: useTool ? tool.command : "Done." });
 	if (!body.stream) {
 		res.writeHead(200, { "content-type": "application/json" });
 		res.end(JSON.stringify({ id: "msg_lab", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: "Done." }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }));

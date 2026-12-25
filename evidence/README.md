@@ -2,7 +2,7 @@
 
 `lab.py` starts a real Orchestrator daemon and real Claude Code or Codex sessions in a throwaway data folder, and prints what the daemon, GitHub and the worker see. `model.mjs` is a local stand-in for the Anthropic API that can refuse, hang or answer.
 
-Set up, on macOS with `git`, `gh` (signed in), `node`, `python3` and `claude`:
+Set up, on macOS with `git`, `gh` (signed in), `node`, `python3` and `claude` (`busy` also needs `codex` and `pi`):
 
 1. Build the two versions to compare: `cd backend && go build -o <this folder>/bin/<name>/ao ./cmd/ao`.
 2. Write `bin/<name>/build.json`: `{"what": "main 80108d0531", "tree": "<git tree hash>"}`.
@@ -13,6 +13,7 @@ Set up, on macOS with `git`, `gh` (signed in), `node`, `python3` and `claude`:
 | `lab.py submitstep <name> 4370 --prs 10` | #11883: a Chat reviewer sends the exact submit command, three times | 20 s |
 | `lab.py limit <name> 4311` | #12177: workers refused with HTTP 429, next to workers that finished | 1 min |
 | `lab.py quiet <name> 4320` | #12180: workers whose request never gets an answer | 12 min |
+| `LAB_CODEX_TIPS=false lab.py busy <name> 4430` | #12180: terminal workers of Claude Code, Codex and Pi that run a command every 25 seconds, next to silent ones | 12 min |
 | `lab.py report <name> 4330` | #12184: a worker report with no orchestrator to receive it | 32 min |
 | `lab.py anchors <name> 4371 --prs 17` | #12723: a reviewer comments on a deleted line and on a quoted path | 20 s |
 | `lab.py submit <name> 4360 --prs 9` | #12723: a refused comment line, its correction, a repeat, four submits at once | 1 min |

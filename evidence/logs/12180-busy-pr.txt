@@ -1,0 +1,77 @@
+NOTE: Pi stopped at its "Trust project folder?" question, so it has no result in this run. Codex reads idle after 30 seconds because Orchestrator misreads its screen while a tip line is shown, a separate bug that is also on main. Run 2 removes both.
+
+scenario busy | build s12180: #12180 head f2a0baa7cc | tree 6c79c9a16f7f
+started 25 Dec 2026 10:01:14 IST | 2.1.358 (Claude Code)
+!! 10:02:51 timed out waiting for each busy worker to run its second command
+commands started: {'codex': 8, 'pi': 0, 'claude-code': 4}
+
+10:02:51 the model server accepted both silent requests and will never answer
+time      min  silent (terminal)                 silent (chat)                     long command (terminal)           busy claude-code (terminal)       busy pi (terminal)                busy codex (terminal)
+10:02:51    0  active                            active                            active                            active                            idle                              active
+10:03:51    1  active                            active                            active                            active                            idle                              idle
+10:04:51    2  active                            active                            active                            active                            idle                              idle
+10:05:51    3  active                            active                            active                            active                            idle                              idle
+10:06:51    4  active                            active                            active                            active                            idle                              idle
+10:07:51    5  active                            active                            active                            active                            idle                              idle
+10:08:51    6  active                            active                            active                            active                            idle                              idle
+10:09:51    7  active                            active                            active                            active                            idle                              idle
+10:10:51    8  active                            active                            active                            active                            idle                              idle
+10:11:51    9  active QUIET 10.0 min             active QUIET 10.0 min             active                            active                            idle                              idle
+10:12:51   10  active QUIET 11.0 min             active QUIET 11.0 min             active                            active                            idle                              idle
+10:13:51   11  active QUIET 12.0 min             active QUIET 12.0 min             active                            active                            idle                              idle
+10:14:51   12  active QUIET 13.0 min             active QUIET 13.0 min             active                            active                            idle                              idle
+
+commands each busy worker started, about one every 25 seconds: {'codex': 37, 'pi': 0, 'claude-code': 33}
+
+turnSilentForMs as the daemon sends it, read every 10 seconds:
+10:14:51 silent (terminal): 780000    silent (chat): 780000
+10:15:01 silent (terminal): 780000    silent (chat): 780000
+10:15:11 silent (terminal): 780000    silent (chat): 780000
+10:15:21 silent (terminal): 840000    silent (chat): 840000
+10:15:31 silent (terminal): 840000    silent (chat): 840000
+10:15:41 silent (terminal): 840000    silent (chat): 840000
+10:15:51 silent (terminal): 840000    silent (chat): 840000
+10:16:01 silent (terminal): 840000    silent (chat): 840000
+
+processes of this lab still running (nothing was stopped): 18
+
+$ ao session ls -p lab   (this build)
+lab:
+  SESSION  ROLE    BRANCH                               PR  CI  REVIEW  THREADS  ACTIVITY  AGE
+  lab-1    worker  orchestrator/lab-hang-please/root    -   -   -       0        quiet     14m ago
+  lab-2    worker  orchestrator/lab-hang-please-2/root  -   -   -       0        quiet     14m ago
+  lab-3    worker  orchestrator/lab-tool-please/root    -   -   -       0        active    14m ago
+  lab-4    worker  orchestrator/lab-ok-please/root      -   -   -       0        idle      14m ago
+  lab-5    worker  orchestrator/lab-busy-please-2/root  -   -   -       0        active    14m ago
+  lab-6    worker  orchestrator/lab-busy-please/root    -   -   -       0        idle      14m ago
+  lab-7    worker  orchestrator/lab-busy-please-3/root  -   -   -       0        idle      12m ago
+[exit 0]
+
+$ ao session get lab-1   (this build)
+id: lab-1
+project: lab
+name: Silent terminal
+role: worker
+status: working
+activity: active
+quiet for: 14m
+harness: claude-code
+branch: orchestrator/lab-hang-please/root (0 commits)
+terminated: false
+created: 2026-12-25T04:31:14Z
+updated: 2026-12-25T04:31:25Z
+[exit 0]
+
+$ ao session top   (this build)
+SESSION  STATE   RSS       PROCS  IDLE
+lab-5    active  264.1 MB  6      -
+lab-3    active  257.3 MB  6      -
+lab-1    quiet   231.7 MB  4      -
+lab-7    idle    227.0 MB  4      12m ago
+lab-4    idle    220.8 MB  3      14m ago
+lab-2    quiet   183.6 MB  3      -
+lab-6    idle    136.7 MB  3      14m ago
+TOTAL            1.5 GB
+[exit 0]
+
+finished 10:16:45
