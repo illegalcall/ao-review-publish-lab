@@ -248,6 +248,10 @@ try:
             if minute >= 12:
                 break
             time.sleep(60 - (time.time() - t0) % 60)
+        say("\nturnSilentForMs as the daemon sends it, read every 10 seconds:")
+        for _ in range(8):
+            say(f"{clock():9}" + "".join(f"{l}: {session(workers[l]).get('turnSilentForMs') or session(workers[l])['activity'].get('turnSilentForMs')}    " for l in ("silent (terminal)", "silent (chat)")))
+            time.sleep(10)
         alive = subprocess.run(["pgrep", "-f", str(run / "data")], capture_output=True, text=True).stdout.split()
         say(f"\nprocesses of this lab still running (nothing was stopped): {len(alive)}")
         for who, binary in (("this build", AO), ("the previous head", os.environ.get("LAB_OLD_AO"))):

@@ -23,4 +23,6 @@ Set up, on macOS with `git`, `gh` (signed in), `node`, `python3` and `claude`:
 
 `quietshot.mjs` took the #12180 preview and bot session list pictures while `lab.py quiet` was running. `lab-quiet.tsx` is the page it opens; it goes in `frontend/src/renderer` next to an HTML file that loads it.
 
+`liveness_compare_test.go` runs the #12180 liveness query before and after eb90c71932 on the same made-up chats, checks that the answers match, and prints times and query plans. In a checkout of the PR, save the old generated query with `git show c6867389a0:backend/internal/storage/sqlite/gen/conversations.sql.go > /tmp/ao179-old-gen.txt`, copy the file to `backend/internal/storage/sqlite/store/`, and run `go test -v -run TestZZLivenessCompare ./internal/storage/sqlite/store` in `backend/`.
+
 `logs/` has the full output of each run quoted in the pull requests. Files named `main` ran on `main` at 80108d0531 and files named `main-today` on `main` at 1d59aae0ce, both from 24 Dec 2026. Home folder and machine names are replaced.

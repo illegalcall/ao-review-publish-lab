@@ -1,0 +1,65 @@
+scenario quiet | build q12180b: #12180 head c6867389a0 | tree 05cdfafe373c
+started 25 Dec 2026 08:46:44 IST | 2.1.358 (Claude Code)
+
+08:46:50 the model server accepted both silent requests and will never answer
+time      min  silent (terminal)                 silent (chat)                     long command (terminal)           finished (terminal)
+08:46:50    0  active                            active                            active                            idle
+08:47:50    1  active                            active                            active                            idle
+08:48:50    2  active                            active                            active                            idle
+08:49:50    3  active                            active                            active                            idle
+08:50:50    4  active                            active                            active                            idle
+08:51:50    5  active                            active                            active                            idle
+08:52:50    6  active                            active                            active                            idle
+08:53:50    7  active                            active                            active                            idle
+08:54:50    8  active                            active                            active                            idle
+08:55:50    9  active                            active                            active                            idle
+08:56:50   10  active QUIET 10.0 min             active QUIET 10.0 min             active                            idle
+08:57:50   11  active QUIET 11.0 min             active QUIET 11.0 min             active                            idle
+08:58:50   12  active QUIET 12.0 min             active QUIET 12.0 min             active                            idle
+
+turnSilentForMs as the daemon sends it, read every 10 seconds:
+08:58:50 silent (terminal): 722866    silent (chat): 722260
+08:59:00 silent (terminal): 732875    silent (chat): 732268
+08:59:10 silent (terminal): 742884    silent (chat): 742277
+08:59:20 silent (terminal): 752898    silent (chat): 752292
+08:59:30 silent (terminal): 762908    silent (chat): 762302
+08:59:40 silent (terminal): 772915    silent (chat): 772310
+08:59:50 silent (terminal): 782929    silent (chat): 782323
+09:00:00 silent (terminal): 792941    silent (chat): 792335
+
+processes of this lab still running (nothing was stopped): 10
+
+$ ao session ls -p lab   (this build)
+lab:
+  SESSION  ROLE    BRANCH                               PR  CI  REVIEW  THREADS  ACTIVITY  AGE
+  lab-1    worker  orchestrator/lab-hang-please/root    -   -   -       0        quiet     13m ago
+  lab-2    worker  orchestrator/lab-hang-please-2/root  -   -   -       0        quiet     13m ago
+  lab-3    worker  orchestrator/lab-tool-please/root    -   -   -       0        active    13m ago
+  lab-4    worker  orchestrator/lab-ok-please/root      -   -   -       0        idle      13m ago
+[exit 0]
+
+$ ao session get lab-1   (this build)
+id: lab-1
+project: lab
+name: Silent terminal
+role: worker
+status: working
+activity: active
+quiet for: 13m
+harness: claude-code
+branch: orchestrator/lab-hang-please/root (0 commits)
+terminated: false
+created: 2026-12-25T03:16:44Z
+updated: 2026-12-25T03:16:53Z
+[exit 0]
+
+$ ao session top   (this build)
+SESSION  STATE   RSS       PROCS  IDLE
+lab-3    active  218.1 MB  6      -
+lab-1    quiet   206.2 MB  4      -
+lab-4    idle    194.7 MB  3      13m ago
+lab-2    quiet   178.4 MB  3      -
+TOTAL            797.4 MB
+[exit 0]
+
+finished 09:00:30

@@ -1,0 +1,90 @@
+=== RUN   TestZZLivenessCompare
+14 synthetic chats, 2 kB of detail per activity
+  plan-1   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00 +0000 UTC running=0      new: 2026-08-02 11:40:00 +0000 UTC running=0
+  plan-2   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00.037 +0000 UTC running=0  new: 2026-08-02 11:40:00.037 +0000 UTC running=0
+  plan-3   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00.074 +0000 UTC running=0  new: 2026-08-02 11:40:00.074 +0000 UTC running=0
+  plan-4   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00.111 +0000 UTC running=0  new: 2026-08-02 11:40:00.111 +0000 UTC running=0
+  plan-5   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00.148 +0000 UTC running=0  new: 2026-08-02 11:40:00.148 +0000 UTC running=0
+  plan-6   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00.185 +0000 UTC running=0  new: 2026-08-02 11:40:00.185 +0000 UTC running=0
+  plan-7   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00.222 +0000 UTC running=0  new: 2026-08-02 11:40:00.222 +0000 UTC running=0
+  plan-8   5000 activities, 1000 messages                                 old: 2026-08-02 11:40:00.259 +0000 UTC running=0  new: 2026-08-02 11:40:00.259 +0000 UTC running=0
+  plan-9   5000 activities, 1000 messages, newest 10 are retry notices    old: 2026-08-02 11:40:00.296 +0000 UTC running=0  new: 2026-08-02 11:40:00.296 +0000 UTC running=0
+  plan-10  5000 activities, 1000 messages, one running command            old: 2026-08-02 11:40:01.333 +0000 UTC running=1  new: 2026-08-02 11:40:01.333 +0000 UTC running=1
+  plan-11  empty chat                                                     old:  running=0                                   new:  running=0
+  plan-12  messages only                                                  old: 2026-08-02 10:16:40.407 +0000 UTC running=0  new: 2026-08-02 10:16:40.407 +0000 UTC running=0
+  plan-13  activities only                                                old: 2026-08-02 11:23:20.444 +0000 UTC running=0  new: 2026-08-02 11:23:20.444 +0000 UTC running=0
+  plan-14  retry notices only                                             old:  running=0                                   new:  running=0
+same answer for all 14 chats: yes
+session list, 14 chats         old median 243.299625ms   new median 248.166µs (31 runs each)
+one session, 5000 activities   old median 20.25125ms     new median 87.416µs (31 runs each)
+store method, 14 chats, first call: 9.559417ms
+query plan, old:
+    MATERIALIZE conversation_life
+    COMPOUND QUERY
+    LEFT-MOST SUBQUERY
+    SEARCH m USING COVERING INDEX idx_conversation_messages_stamp (conversation_id=?)
+    LIST SUBQUERY 4
+    SCAN j VIRTUAL TABLE INDEX 1:
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    UNION ALL
+    SEARCH a USING INDEX idx_conversation_activities_stamp (conversation_id=?)
+    LIST SUBQUERY 6
+    SCAN j VIRTUAL TABLE INDEX 1:
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    SCAN j VIRTUAL TABLE INDEX 1:
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    SEARCH conversation_life USING AUTOMATIC COVERING INDEX (conversation_id=?) LEFT-JOIN
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    USE TEMP B-TREE FOR GROUP BY
+    CORRELATED SCALAR SUBQUERY 9
+    SEARCH conv USING INDEX sqlite_autoindex_conversations_1 (id=?)
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    REUSE SUBQUERY 2
+    SEARCH running_act USING INDEX idx_conversation_activities_pending (conversation_id=? AND kind=? AND status=?)
+    REUSE SUBQUERY 2
+    CORRELATED SCALAR SUBQUERY 8
+    SEARCH settled_turn USING INDEX sqlite_autoindex_conversation_turns_1 (id=?)
+query plan, new:
+    SCAN j VIRTUAL TABLE INDEX 1:
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    CORRELATED SCALAR SUBQUERY 4
+    SEARCH m USING COVERING INDEX idx_conversation_messages_stamp (conversation_id=?)
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    CORRELATED SCALAR SUBQUERY 5
+    SEARCH a USING INDEX idx_conversation_activities_stamp (conversation_id=?)
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    CORRELATED SCALAR SUBQUERY 7
+    SEARCH conv USING INDEX sqlite_autoindex_conversations_1 (id=?)
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH conversations USING INDEX idx_conversations_current_session (current_session_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+    REUSE SUBQUERY 2
+    SEARCH running_act USING INDEX idx_conversation_activities_pending (conversation_id=? AND kind=? AND status=?)
+    REUSE SUBQUERY 2
+    CORRELATED SCALAR SUBQUERY 6
+    SEARCH settled_turn USING INDEX sqlite_autoindex_conversation_turns_1 (id=?)
+--- PASS: TestZZLivenessCompare (26.30s)
+PASS
+ok  	github.com/aoagents/agent-orchestrator/backend/internal/storage/sqlite/store	27.059s
