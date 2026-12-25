@@ -1,0 +1,22 @@
+scenario quiet | build base4b: main 93e4f41033 | tree 58ff6ccdfc18
+started 25 Dec 2026 07:24:59 IST | 2.1.358 (Claude Code)
+
+07:25:02 the model server accepted both silent requests and will never answer
+time      min  silent (terminal)                 silent (chat)                     long command (terminal)           finished (terminal)
+07:25:02    0  active                            active                            active                            active
+07:26:02    1  active                            active                            active                            idle
+07:27:02    2  active                            active                            active                            idle
+07:28:02    3  active                            active                            active                            idle
+07:29:02    4  active                            active                            active                            idle
+07:30:02    5  active                            active                            active                            idle
+07:31:02    6  active                            active                            active                            idle
+07:32:02    7  active                            active                            active                            idle
+07:33:02    8  active                            active                            active                            idle
+07:34:02    9  active                            active                            active                            idle
+07:35:02   10  active                            active                            active                            idle
+07:36:02   11  active                            active                            active                            idle
+07:37:02   12  active                            active                            active                            idle
+
+processes of this lab still running (nothing was stopped): 10
+
+finished 07:37:27
