@@ -21,4 +21,6 @@ Set up, on macOS with `git`, `gh` (signed in), `node`, `python3` and `claude`:
 
 `chatreview` and `reviewers` use your own Claude and Codex accounts: set `LAB_CLAUDE_CONFIG_DIR` to a signed-in Claude config folder. `--prs` needs a repository you can write to; change `REPO` in `lab.py`.
 
+`quietshot.mjs` took the #12180 preview and bot session list pictures while `lab.py quiet` was running. `lab-quiet.tsx` is the page it opens; it goes in `frontend/src/renderer` next to an HTML file that loads it.
+
 `logs/` has the full output of each run quoted in the pull requests. Files named `main` ran on `main` at 80108d0531 and files named `main-today` on `main` at 1d59aae0ce, both from 24 Dec 2026. Home folder and machine names are replaced.

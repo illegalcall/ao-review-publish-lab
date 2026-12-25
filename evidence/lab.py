@@ -250,6 +250,10 @@ try:
             time.sleep(60 - (time.time() - t0) % 60)
         alive = subprocess.run(["pgrep", "-f", str(run / "data")], capture_output=True, text=True).stdout.split()
         say(f"\nprocesses of this lab still running (nothing was stopped): {len(alive)}")
+        for who, binary in (("this build", AO), ("the previous head", os.environ.get("LAB_OLD_AO"))):
+            for args in (["session", "ls", "-p", "lab"], ["session", "get", workers["silent (terminal)"]], ["session", "top"]) if binary else ():
+                p = subprocess.run([str(binary), *args], env=env, capture_output=True, text=True, timeout=120)
+                say(f"\n$ ao {' '.join(args)}   ({who})\n{(p.stdout + p.stderr).strip()}\n[exit {p.returncode}]")
         if hold:
             Path(f"{hold}.ready").touch()
             wait_for("the screenshot", lambda: hold.exists(), 240)

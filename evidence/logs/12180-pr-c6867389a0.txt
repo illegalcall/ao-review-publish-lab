@@ -1,0 +1,87 @@
+scenario quiet | build q12180: #12180 head c6867389a0 | tree 05cdfafe373c
+started 25 Dec 2026 08:02:21 IST | 2.1.358 (Claude Code)
+
+08:02:29 the model server accepted both silent requests and will never answer
+time      min  silent (terminal)                 silent (chat)                     long command (terminal)           finished (terminal)
+08:02:29    0  active                            active                            active                            idle
+08:03:29    1  active                            active                            active                            idle
+08:04:29    2  active                            active                            active                            idle
+08:05:29    3  active                            active                            active                            idle
+08:06:29    4  active                            active                            active                            idle
+08:07:29    5  active                            active                            active                            idle
+08:08:29    6  active                            active                            active                            idle
+08:09:29    7  active                            active                            active                            idle
+08:10:29    8  active                            active                            active                            idle
+08:11:29    9  active                            active                            active                            idle
+08:12:29   10  active QUIET 10.1 min             active QUIET 10.0 min             active                            idle
+08:13:29   11  active QUIET 11.1 min             active QUIET 11.0 min             active                            idle
+08:14:29   12  active QUIET 12.1 min             active QUIET 12.0 min             active                            idle
+
+processes of this lab still running (nothing was stopped): 10
+
+$ ao session ls -p lab   (this build)
+lab:
+  SESSION  ROLE    BRANCH                               PR  CI  REVIEW  THREADS  ACTIVITY  AGE
+  lab-1    worker  orchestrator/lab-hang-please-2/root  -   -   -       0        quiet     12m ago
+  lab-2    worker  orchestrator/lab-hang-please/root    -   -   -       0        quiet     12m ago
+  lab-3    worker  orchestrator/lab-tool-please/root    -   -   -       0        active    12m ago
+  lab-4    worker  orchestrator/lab-ok-please/root      -   -   -       0        idle      11m ago
+[exit 0]
+
+$ ao session get lab-1   (this build)
+id: lab-1
+project: lab
+name: Silent terminal
+role: worker
+status: working
+activity: active
+quiet for: 12m
+harness: claude-code
+branch: orchestrator/lab-hang-please-2/root (0 commits)
+terminated: false
+created: 2026-12-25T02:32:22Z
+updated: 2026-12-25T02:32:32Z
+[exit 0]
+
+$ ao session top   (this build)
+SESSION  STATE   RSS       PROCS  IDLE
+lab-3    active  267.3 MB  6      -
+lab-1    quiet   227.6 MB  4      -
+lab-4    idle    211.0 MB  3      11m ago
+lab-2    quiet   183.9 MB  3      -
+TOTAL            889.8 MB
+[exit 0]
+
+$ ao session ls -p lab   (the previous head)
+lab:
+  SESSION  ROLE    BRANCH                               PR  CI  REVIEW  THREADS  ACTIVITY  AGE
+  lab-1    worker  orchestrator/lab-hang-please-2/root  -   -   -       0        active    12m ago
+  lab-2    worker  orchestrator/lab-hang-please/root    -   -   -       0        active    12m ago
+  lab-3    worker  orchestrator/lab-tool-please/root    -   -   -       0        active    12m ago
+  lab-4    worker  orchestrator/lab-ok-please/root      -   -   -       0        idle      11m ago
+[exit 0]
+
+$ ao session get lab-1   (the previous head)
+id: lab-1
+project: lab
+name: Silent terminal
+role: worker
+status: working
+activity: active
+harness: claude-code
+branch: orchestrator/lab-hang-please-2/root (0 commits)
+terminated: false
+created: 2026-12-25T02:32:22Z
+updated: 2026-12-25T02:32:32Z
+[exit 0]
+
+$ ao session top   (the previous head)
+SESSION  STATE   RSS       PROCS  IDLE
+lab-3    active  267.3 MB  6      -
+lab-1    active  227.6 MB  4      -
+lab-4    idle    211.0 MB  3      11m ago
+lab-2    active  183.9 MB  3      -
+TOTAL            889.8 MB
+[exit 0]
+
+finished 08:14:58
