@@ -1,0 +1,33 @@
+scenario subagent | build s12180: #12180 head f2a0baa7cc | tree 6c79c9a16f7f
+started 25 Dec 2026 11:00:48 IST | 2.1.358 (Claude Code)
+
+unfinished activities stored for each worker:
+  opencode 1: subagent in long command             kind=reasoning status=running toolKind=think updated_at=2026-12-25 05:30:53.894518 +0000 UTC
+
+11:00:57 the model server accepted the silent requests and will never answer
+  [1] opencode 1: subagent in long command
+time      min  [1]
+11:00:57    0  active
+11:01:57    1  active
+11:02:57    2  active
+11:03:57    3  active
+11:04:57    4  active
+11:05:57    5  active
+11:06:57    6  active
+11:07:57    7  active
+11:08:57    8  active
+11:09:57    9  active
+11:10:57   10  active QUIET 10
+11:11:57   11  active QUIET 11
+11:12:57   12  active QUIET 12
+
+unfinished activities stored for each worker:
+  opencode 1: subagent in long command             kind=reasoning status=running toolKind=think updated_at=2026-12-25 05:30:53.894518 +0000 UTC
+
+$ ao session ls -p lab
+lab:
+  SESSION  ROLE    BRANCH                            PR  CI  REVIEW  THREADS  ACTIVITY  AGE
+  lab-1    worker  orchestrator/lab-sub-please/root  -   -   -       0        quiet     12m ago
+model requests after minute 0:
+
+finished 11:13:03

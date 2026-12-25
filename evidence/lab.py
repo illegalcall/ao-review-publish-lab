@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Runs one scenario against one build and writes a transcript.
 
-Usage: lab.py <limit|quiet|busy|report> <build> <port> [--hold <file>]
+Usage: lab.py <limit|quiet|busy|subagent|report> <build> <port> [--hold <file>]
        lab.py <submit|submitstep|anchors|reviewers|chatreview> <build> <port> --prs 7,8
-Real daemon and real agents. limit, quiet, busy, report, submit and submitstep use a local model server; reviewers and
+Real daemon and real agents. limit, quiet, busy, subagent, report, submit and submitstep use a local model server; reviewers and
 chatreview use the real Claude and Codex accounts. Nothing is written to a database by hand.
 """
-import json, os, re, shutil, signal, subprocess, sys, time, urllib.request
+import json, os, re, shutil, signal, sqlite3, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 scenario, build, port = sys.argv[1], sys.argv[2], int(sys.argv[3])
@@ -46,7 +46,7 @@ env = {
     "AO_ALLOWED_ORIGINS": f"http://127.0.0.1:{port + 2000}",
     "CLAUDE_CONFIG_DIR": str(run / "claude"), "GH_CONFIG_DIR": str(run / "gh"),
 }
-if scenario == "busy":
+if scenario in ("busy", "subagent"):
     # Pi and Codex get their own config folders that point at the local model server.
     for d in ("pi", "codex"):
         (run / d).mkdir()
@@ -65,6 +65,26 @@ wire_api = "responses"
 show_tooltips = {os.environ.get("LAB_CODEX_TIPS", "true")}
 """)
     env.update(CODEX_HOME=str(run / "codex"))
+opencode_env = {}
+if scenario == "subagent":
+    # OpenCode 1 from opencode1/bin, with its own folders and only the local model server.
+    opencode_env = {f"XDG_{k}_HOME": str(run / "opencode" / k.lower()) for k in ("DATA", "CONFIG", "CACHE", "STATE")}
+    for d in opencode_env.values():
+        Path(d).mkdir(parents=True)
+    # The plugin package and model list of an earlier start, so that OpenCode needs no network.
+    seed = E / "opencode1/seed"
+    (run / "opencode/config/opencode").mkdir()
+    (run / "opencode/cache/opencode").mkdir()
+    shutil.copy(E / "opencode1/models.json", run / "opencode/cache/opencode/models.json")
+    for d in (run / "opencode/config/opencode", run / "repo/.opencode"):
+        d.mkdir(parents=True, exist_ok=True)
+        for f in ("package.json", "package-lock.json"):
+            shutil.copy(seed / f, d / f)
+        (d / "node_modules").symlink_to(seed / "node_modules")
+    (run / "opencode/config/opencode/opencode.json").write_text(json.dumps({"enabled_providers": ["anthropic"], "model": "anthropic/claude-fable-5-2",
+        "small_model": "anthropic/claude-fable-5-2", "autoupdate": False, "share": "disabled",
+        "provider": {"anthropic": {"options": {"baseURL": f"http://127.0.0.1:{model_port}/v1", "apiKey": KEY}}}}))
+    env.update(opencode_env, PATH=f"{E / 'opencode1/bin'}:{env['PATH']}")
 if real_agents:
     account = os.environ["LAB_CLAUDE_CONFIG_DIR"]
     env.update(CLAUDE_CONFIG_DIR=account, CLAUDE_SECURESTORAGE_CONFIG_DIR=account)
@@ -179,7 +199,7 @@ procs = [
 
 def spawn(name, mode, marker, pr=None, harness="claude-code"):
     # The daemon's OMP model lookup moves Pi's settings.json away, so Pi is told its model here.
-    model = ["--model", "anthropic/claude-sonnet-4-5"] if harness == "pi" else []
+    model = ["--model", "anthropic/claude-sonnet-4-5"] if harness == "pi" else ["--model", "anthropic/claude-fable-5-2"] if harness == "opencode" else []
     claim = ["--claim-pr", f"https://github.com/{REPO}/pull/{pr}"] if pr else []
     text, _ = ao("spawn", "--project", "lab", "--name", name, "--harness", harness, "--mode", mode, *model, *claim,
                  "--permission", "bypass-permissions", "--prompt", f"{marker}: please do the task." if not pr else "LAB-OK: this is a lab session. Change no files. Reply with the word OK.", check=True)
@@ -209,6 +229,27 @@ def session(sid):
     return d.get("session", d)
 
 
+def table():
+    t0 = time.time()
+    say(f"\n{clock()} the model server accepted the silent requests and will never answer")
+    wide = scenario == "subagent"
+    if wide:
+        say("\n".join(f"  [{n}] {l}" for n, l in enumerate(workers, 1)))
+    say(f"{'time':9}{'min':>4}  " + "".join(f"{f'[{n}]':10}" if wide else f"{l:34}" for n, l in enumerate(workers, 1)))
+    while True:
+        minute = (time.time() - t0) / 60
+        cells = []
+        for sid in workers.values():
+            a = session(sid)["activity"]
+            stalled = a.get("turnStalled", session(sid).get("turnStalled"))
+            silent = a.get("turnSilentForMs", session(sid).get("turnSilentForMs"))
+            cells.append(f"QUIET {silent // 60000}" if stalled and wide else a["state"] + ( f" QUIET {silent / 60000:.1f} min" if stalled else ""))
+        say(f"{clock():9}{minute:4.0f}  " + "".join(f"{c:{10 if wide else 34}}" for c in cells))
+        if minute >= (12 if wide else float(os.environ.get("LAB_MINUTES", 12))):
+            break
+        time.sleep(60 - (time.time() - t0) % 60)
+
+
 try:
     if not wait_for("the daemon", lambda: api("identity"), 40):
         raise SystemExit("daemon did not start")
@@ -220,7 +261,7 @@ try:
         ao("project", "set-config", "lab", *[f"--env={k}={v}" for k, v in {
         "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{model_port}", "ANTHROPIC_API_KEY": KEY,
         "API_TIMEOUT_MS": "7200000", "BASH_MAX_TIMEOUT_MS": "3600000",
-        **({"PI_CODING_AGENT_DIR": str(run / "pi"), "CODEX_HOME": str(run / "codex")} if scenario == "busy" else {})}.items()], check=True)
+        **({"PI_CODING_AGENT_DIR": str(run / "pi"), "CODEX_HOME": str(run / "codex")} if scenario in ("busy", "subagent") else {}), **opencode_env}.items()], check=True)
 
     if scenario == "limit":
         workers = {"5-hour limit (terminal)": spawn("Limit terminal", "tui", "LAB-1308"), "rate limit (terminal)": spawn("Rate terminal", "tui", "LAB-1302"),
@@ -251,6 +292,35 @@ try:
         time.sleep(8)
         table("after the limit reset and one new message to each limited worker")
 
+    if scenario == "subagent":
+        cases = {"long command": "LAB-TOOL", "subagent in long command": "LAB-SUB", "background subagent in long command": "LAB-SUBBG", "subagent never answered": "LAB-SUBHANG", "silent": "LAB-HANG"}
+        kinds = (("claude-code", "chat"), ("claude-code", "tui"), ("codex", "chat")) if "only" not in head else ()
+        workers = {f"{h} {mode}: {case}": spawn(f"{h} {mode} {case}", mode, marker, harness=h) for h, mode in kinds for case, marker in cases.items() if h == "claude-code" or marker != "LAB-SUBBG"}
+        workers["opencode 1 chat: subagent in long command"] = spawn("opencode subagent", "chat", "LAB-SUB", harness="opencode")
+
+        def rows():
+            db = sqlite3.connect(f"file:{run / 'data/ao.db'}?mode=ro", uri=True)
+            q = """SELECT c.current_session_id, a.kind, a.status, CASE WHEN json_valid(a.detail_json) THEN json_extract(a.detail_json, '$.toolKind') END, a.updated_at
+                   FROM conversation_activities a JOIN conversations c ON c.id = a.conversation_id WHERE a.status IN ('running', 'pending') ORDER BY a.sequence"""
+            for sid, kind, status, tool, at in db.execute(q).fetchall():
+                label = next((l for l, w in workers.items() if w == sid), sid)
+                say(f"  {label:48} kind={kind} status={status} toolKind={tool} updated_at={at}")
+            db.close()
+
+        hangs, commands = (6, 9) if len(workers) > 1 else (0, 1)
+        wait_for(f"{hangs} silent model requests and {commands} long commands", lambda: sum(e["marker"] == "LAB-HANG" and e["status"] == "accepted, never answered" for e in model_log()) >= hangs and sum(e.get("answer") == "sleep 1500" for e in model_log()) >= commands, 120)
+        time.sleep(3)
+        say("\nunfinished activities stored for each worker:")
+        rows()
+        before = len(model_log())
+        table()
+        say("\nunfinished activities stored for each worker:")
+        rows()
+        say(f"\n$ ao session ls -p lab\n{ao('session', 'ls', '-p', 'lab')[0].strip()}")
+        say("model requests after minute 0:")
+        for e in model_log()[before:]:
+            say(f"  {e['at']} {e['marker']} {e.get('api', 'messages')} {e['status']} {e.get('answer', '')}")
+
     if scenario in ("quiet", "busy"):
         workers = {"silent (terminal)": spawn("Silent terminal", "tui", "LAB-HANG"), "silent (chat)": spawn("Silent chat", "chat", "LAB-HANG"),
                    "long command (terminal)": spawn("Long command", "tui", "LAB-TOOL"), "finished (terminal)": spawn("Finished", "tui", "LAB-OK")}
@@ -269,21 +339,7 @@ try:
             say(f"commands started: {steps()}")
             if steps()["codex"] < 2:
                 raise SystemExit("setup failed")
-        t0 = time.time()
-        say(f"\n{clock()} the model server accepted both silent requests and will never answer")
-        say(f"{'time':9}{'min':>4}  " + "".join(f"{l:34}" for l in workers))
-        while True:
-            minute = (time.time() - t0) / 60
-            cells = []
-            for sid in workers.values():
-                a = session(sid)["activity"]
-                stalled = a.get("turnStalled", session(sid).get("turnStalled"))
-                silent = a.get("turnSilentForMs", session(sid).get("turnSilentForMs"))
-                cells.append(f"{a['state']}" + (f" QUIET {silent / 60000:.1f} min" if stalled else ""))
-            say(f"{clock():9}{minute:4.0f}  " + "".join(f"{c:34}" for c in cells))
-            if minute >= float(os.environ.get("LAB_MINUTES", 12)):
-                break
-            time.sleep(60 - (time.time() - t0) % 60)
+        table()
         if scenario == "busy":
             say(f"\ncommands each busy worker started, about one every 25 seconds: {steps()}")
         say("\nturnSilentForMs as the daemon sends it, read every 10 seconds:")

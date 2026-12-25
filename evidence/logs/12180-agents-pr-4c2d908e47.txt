@@ -1,0 +1,104 @@
+NOTE: Claude Code in a terminal moves a subagent's command to the background after 180 seconds. The subagents of workers 7 and 8 then ended, so those two went idle and say nothing about 10 minutes.
+
+scenario subagent | build u12180: #12180 head 4c2d908e47 | tree 5291f947193c
+started 25 Dec 2026 11:04:27 IST | 2.1.358 (Claude Code)
+
+unfinished activities stored for each worker:
+  claude-code chat: long command                   kind=command status=pending toolKind=execute updated_at=2026-12-25 05:34:29.249788 +0000 UTC
+  claude-code chat: subagent in long command       kind=reasoning status=pending toolKind=think updated_at=2026-12-25 05:34:30.140586 +0000 UTC
+  claude-code chat: subagent never answered        kind=reasoning status=pending toolKind=think updated_at=2026-12-25 05:34:33.107206 +0000 UTC
+  codex chat: long command                         kind=command status=running toolKind=None updated_at=2026-12-25 05:34:37.55976 +0000 UTC
+  opencode 1 chat: subagent in long command        kind=reasoning status=running toolKind=think updated_at=2026-12-25 05:34:42.914584 +0000 UTC
+  claude-code chat: subagent in long command       kind=command status=pending toolKind=execute updated_at=2026-12-25 05:34:30.397512 +0000 UTC
+  claude-code chat: background subagent in long command kind=command status=pending toolKind=execute updated_at=2026-12-25 05:34:31.619343 +0000 UTC
+
+11:04:46 the model server accepted the silent requests and will never answer
+  [1] claude-code chat: long command
+  [2] claude-code chat: subagent in long command
+  [3] claude-code chat: background subagent in long command
+  [4] claude-code chat: subagent never answered
+  [5] claude-code chat: silent
+  [6] claude-code tui: long command
+  [7] claude-code tui: subagent in long command
+  [8] claude-code tui: background subagent in long command
+  [9] claude-code tui: subagent never answered
+  [10] claude-code tui: silent
+  [11] codex chat: long command
+  [12] codex chat: subagent in long command
+  [13] codex chat: subagent never answered
+  [14] codex chat: silent
+  [15] opencode 1 chat: subagent in long command
+time      min  [1]       [2]       [3]       [4]       [5]       [6]       [7]       [8]       [9]       [10]      [11]      [12]      [13]      [14]      [15]
+11:04:46    0  active    active    active    active    active    active    active    active    active    active    active    active    active    active    active
+11:05:46    1  active    active    active    active    active    active    active    active    active    active    active    active    active    active    active
+11:06:46    2  active    active    active    active    active    active    active    active    active    active    active    active    active    active    active
+11:07:46    3  active    active    active    active    active    active    idle      idle      active    active    active    active    active    active    active
+11:08:46    4  active    active    active    active    active    active    idle      idle      active    active    active    active    active    active    active
+11:09:46    5  active    active    active    active    active    active    idle      idle      active    active    active    active    active    active    active
+11:10:46    6  active    active    active    active    active    active    idle      idle      active    active    active    active    active    active    active
+11:11:46    7  active    active    active    active    active    active    idle      idle      active    active    active    active    active    active    active
+11:12:46    8  active    active    active    active    active    active    idle      idle      active    active    active    active    active    active    active
+11:13:46    9  active    active    active    active    active    active    idle      idle      active    active    active    active    active    active    active
+11:14:46   10  active    active    active    active    QUIET 10  active    idle      idle      active    QUIET 10  active    active    active    active    active
+11:15:46   11  active    active    active    active    QUIET 11  active    idle      idle      active    QUIET 11  active    active    active    active    active
+11:16:46   12  active    active    active    active    QUIET 12  active    idle      idle      active    QUIET 12  active    active    active    active    active
+
+unfinished activities stored for each worker:
+  claude-code chat: long command                   kind=command status=running toolKind=execute updated_at=2026-12-25 05:46:29.29399 +0000 UTC
+  claude-code chat: subagent in long command       kind=reasoning status=running toolKind=think updated_at=2026-12-25 05:46:30.18178 +0000 UTC
+  claude-code chat: subagent never answered        kind=reasoning status=running toolKind=think updated_at=2026-12-25 05:46:33.137825 +0000 UTC
+  codex chat: long command                         kind=command status=running toolKind=None updated_at=2026-12-25 05:34:37.55976 +0000 UTC
+  opencode 1 chat: subagent in long command        kind=reasoning status=running toolKind=think updated_at=2026-12-25 05:34:42.914584 +0000 UTC
+  claude-code chat: silent                         kind=system status=running toolKind=None updated_at=2026-12-25 05:44:42.059492 +0000 UTC
+  claude-code chat: subagent in long command       kind=command status=pending toolKind=execute updated_at=2026-12-25 05:34:30.397512 +0000 UTC
+  claude-code chat: background subagent in long command kind=command status=pending toolKind=execute updated_at=2026-12-25 05:34:31.619343 +0000 UTC
+
+$ ao session ls -p lab
+lab:
+  SESSION  ROLE    BRANCH                                  PR  CI  REVIEW  THREADS  ACTIVITY  AGE
+  lab-1    worker  orchestrator/lab-tool-please/root       -   -   -       0        active    12m ago
+  lab-10   worker  orchestrator/lab-hang-please-2/root     -   -   -       0        quiet     12m ago
+  lab-11   worker  orchestrator/lab-tool-please-2/root     -   -   -       0        active    12m ago
+  lab-12   worker  orchestrator/lab-sub-please/root        -   -   -       0        active    12m ago
+  lab-13   worker  orchestrator/lab-subhang-please-3/root  -   -   -       0        active    12m ago
+  lab-14   worker  orchestrator/lab-hang-please-3/root     -   -   -       0        active    12m ago
+  lab-15   worker  orchestrator/lab-sub-please-4/root      -   -   -       0        active    12m ago
+  lab-2    worker  orchestrator/lab-sub-please-2/root      -   -   -       0        active    12m ago
+  lab-3    worker  orchestrator/lab-subbg-please-2/root    -   -   -       0        active    12m ago
+  lab-4    worker  orchestrator/lab-subhang-please-2/root  -   -   -       0        active    12m ago
+  lab-5    worker  orchestrator/lab-hang-please/root       -   -   -       0        quiet     12m ago
+  lab-6    worker  orchestrator/lab-tool-please-3/root     -   -   -       0        active    12m ago
+  lab-7    worker  orchestrator/lab-sub-please-3/root      -   -   -       0        idle      9m ago
+  lab-8    worker  orchestrator/lab-subbg-please/root      -   -   -       0        idle      9m ago
+  lab-9    worker  orchestrator/lab-subhang-please/root    -   -   -       0        active    12m ago
+model requests after minute 0:
+  2026-12-25T05:35:06.358Z LAB-TOOL messages 200 Done.
+  2026-12-25T05:35:06.652Z LAB-TOOL messages 200 Done.
+  2026-12-25T05:35:07.569Z LAB-TOOL responses 200 write_stdin
+  2026-12-25T05:35:08.556Z LAB-TOOL responses 200 write_stdin
+  2026-12-25T05:37:36.854Z LAB-TOOL messages 200 Done.
+  2026-12-25T05:37:36.943Z LAB-SUB messages 200 Done.
+  2026-12-25T05:37:37.103Z LAB-TOOL messages 200 Done.
+  2026-12-25T05:37:37.193Z LAB-SUBBG messages 200 Done.
+  2026-12-25T05:39:36.406Z LAB-HANG messages client closed the request
+  2026-12-25T05:39:36.929Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:39:37.940Z LAB-HANG messages client closed the request
+  2026-12-25T05:39:38.470Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:39:40.338Z LAB-HANG messages client closed the request
+  2026-12-25T05:39:40.753Z LAB-HANG messages client closed the request
+  2026-12-25T05:39:40.929Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:39:41.368Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:40:07.585Z LAB-TOOL responses 200 write_stdin
+  2026-12-25T05:40:08.572Z LAB-TOOL responses 200 write_stdin
+  2026-12-25T05:44:40.518Z LAB-HANG messages client closed the request
+  2026-12-25T05:44:41.689Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:44:42.053Z LAB-HANG messages client closed the request
+  2026-12-25T05:44:43.261Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:44:44.459Z LAB-HANG messages client closed the request
+  2026-12-25T05:44:44.876Z LAB-HANG messages client closed the request
+  2026-12-25T05:44:45.659Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:44:46.091Z LAB-HANG messages accepted, never answered
+  2026-12-25T05:45:07.597Z LAB-TOOL responses 200 write_stdin
+  2026-12-25T05:45:08.587Z LAB-TOOL responses 200 write_stdin
+
+finished 11:17:54

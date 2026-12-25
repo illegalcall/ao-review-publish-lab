@@ -30,6 +30,9 @@ const submitCommand = (all) => {
 	return { command: `ao review submit --session ${session} --run ${run} --verdict ${verdict} --body -${reviewer === "anchors" ? anchors : ""} <<'AO_REVIEW_EOF'\n${text}\nAO_REVIEW_EOF`, description: "Record the review" };
 };
 
+// LAB-SUB hands a long command to a subagent, LAB-SUBBG to one in the background (Claude Code's default). The subagent of LAB-SUBHANG never gets an answer.
+const children = { "LAB-SUB": "LAB-TOOL: please run the build.", "LAB-SUBBG": "LAB-TOOL: please run the build.", "LAB-SUBHANG": "LAB-HANG: please run the build." };
+
 // LAB-BUSY never finishes: every answer is another short command.
 const busyCommand = "sleep 25";
 const sse = (res) => {
@@ -40,13 +43,25 @@ const sse = (res) => {
 const responses = (body, res) => {
 	const marker = /LAB-[A-Z0-9]+/.exec(JSON.stringify(body.input))?.[0] ?? "none";
 	const names = (body.tools ?? []).map((t) => t.name ?? t.type);
-	const name = ["exec_command", "shell_command", "shell"].find((n) => names.includes(n));
-	const args = name === "exec_command" ? { cmd: busyCommand, yield_time_ms: 30000 } : { command: name === "shell" ? ["bash", "-lc", busyCommand] : busyCommand };
+	const shell = ["exec_command", "shell_command", "shell"].find((n) => names.includes(n));
+	const outputs = body.input.filter((i) => i.type === "function_call_output").map((i) => JSON.stringify(i.output));
+	const running = /session ID (\d+)/.exec(outputs.at(-1) ?? "")?.[1];
+	const child = /agent_id[^0-9a-f]+([0-9a-f-]{36})/.exec(outputs.join(" "))?.[1];
+	if (marker === "LAB-HANG" && shell) {
+		note({ marker, api: "responses", status: "accepted, never answered" });
+		return;
+	}
+	const run = (cmd) => [shell, shell === "exec_command" ? { cmd, yield_time_ms: 30000 } : { command: shell === "shell" ? ["bash", "-lc", cmd] : cmd, timeout_ms: 1800000 }];
+	let call;
+	if (shell && running && marker !== "LAB-BUSY") call = ["write_stdin", { session_id: Number(running), chars: "", yield_time_ms: 300000 }];
+	else if (shell && marker === "LAB-BUSY") call = run(busyCommand);
+	else if (shell && marker === "LAB-TOOL" && !outputs.length) call = run(tools[marker].command);
+	else if (shell && children[marker]) call = child ? ["wait_agent", { targets: [child], timeout_ms: 3600000 }, "multi_agent_v1"] : ["spawn_agent", { message: children[marker] }, "multi_agent_v1"];
 	const id = String(Date.now());
-	const item = marker === "LAB-BUSY" && name
-		? { type: "function_call", id: `fc_${id}`, call_id: `call_${id}`, name, arguments: JSON.stringify(args), status: "completed" }
+	const item = call
+		? { type: "function_call", id: `fc_${id}`, call_id: `call_${id}`, name: call[0], ...(call[2] ? { namespace: call[2] } : {}), arguments: JSON.stringify(call[1]), status: "completed" }
 		: { type: "message", id: `msg_${id}`, role: "assistant", status: "completed", content: [{ type: "output_text", text: "Done.", annotations: [] }] };
-	note({ marker, api: "responses", status: 200, agentTurn: Boolean(name), tools: names, answer: name && marker === "LAB-BUSY" ? busyCommand : "Done." });
+	note({ marker, api: "responses", status: 200, agentTurn: Boolean(shell), tools: names, answer: call ? call[1].cmd ?? call[0] : "Done." });
 	const send = sse(res);
 	const usage = { input_tokens: 1, input_tokens_details: { cached_tokens: 0 }, output_tokens: 1, output_tokens_details: { reasoning_tokens: 0 }, total_tokens: 2 };
 	send("response.created", { response: { id: `resp_${id}`, status: "in_progress", output: [] } });
@@ -70,6 +85,7 @@ createServer(async (req, res) => {
 	const marker = /LAB-[A-Z0-9]+/.exec(all)?.[0] ?? "none";
 	const shell = (body.tools ?? []).find((t) => /^(bash|shell)$/i.test(t.name))?.name;
 	const agentTurn = Boolean(shell);
+	const launch = children[marker] && (body.tools ?? []).find((t) => /^(task|agent)$/i.test(t.name))?.name;
 	const hasResult = (m) => Array.isArray(m.content) && m.content.some((b) => b.type === "tool_result");
 	const toolDone = reviewer ? hasResult(body.messages.filter((m) => m.role === "user").at(-1)) : body.messages.some(hasResult);
 
@@ -86,12 +102,12 @@ createServer(async (req, res) => {
 		return;
 	}
 	const busy = marker === "LAB-BUSY";
-	const tool = reviewing ? submitCommand(all) : busy ? { command: busyCommand, description: "Run one step of the build" } : tools[marker];
+	const tool = reviewing ? submitCommand(all) : busy ? { command: busyCommand, description: "Run one step of the build" } : launch ? { description: "Run the build", prompt: children[marker], ...(launch === "Agent" ? { subagent_type: "general-purpose", run_in_background: marker === "LAB-SUBBG" } : { subagent_type: "general" }) } : tools[marker];
 	const useTool = agentTurn && tool && (busy || !toolDone);
-	const block = useTool ? { type: "tool_use", id: `toolu_${Date.now()}`, name: shell, input: {} } : { type: "text", text: "" };
+	const block = useTool ? { type: "tool_use", id: `toolu_${Date.now()}`, name: launch || shell, input: {} } : { type: "text", text: "" };
 	const delta = useTool ? { type: "input_json_delta", partial_json: JSON.stringify(tool) } : { type: "text_delta", text: "Done." };
 	const stop = useTool ? "tool_use" : "end_turn";
-	note({ marker, status: 200, agentTurn, model: body.model, answer: useTool ? tool.command : "Done." });
+	note({ marker, status: 200, agentTurn, model: body.model, answer: useTool ? tool.command ?? tool.prompt : "Done." });
 	if (!body.stream) {
 		res.writeHead(200, { "content-type": "application/json" });
 		res.end(JSON.stringify({ id: "msg_lab", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: "Done." }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }));
