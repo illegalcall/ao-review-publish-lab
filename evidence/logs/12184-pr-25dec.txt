@@ -1,0 +1,59 @@
+scenario report | build m12184: #12184 head aeedda1bf3 | tree 88e117fe36b0
+started 25 Dec 2026 07:09:53 IST | 2.1.358 (Claude Code)
+
+07:10:09 worker lab-1 ran `ao report --done`; project lab has no orchestrator to receive it
+
+-- 07:10:39, 0.5 min after the report
+$ ao doctor   (Deliveries section)
+Deliveries:
+PASS report-deliveries: no stuck or failed report deliveries (7d: 0 acknowledged, 1 pending, 0 failed)
+[exit 0]
+
+-- 07:32:39, 22.5 min after the report
+$ ao doctor   (Deliveries section)
+Deliveries:
+PASS report-deliveries: no stuck or failed report deliveries (7d: 0 acknowledged, 1 pending, 0 failed)
+[exit 0]
+
+-- 07:37:09, 27 min after the report
+$ ao doctor   (Deliveries section)
+Deliveries:
+WARN stuck-delivery: lab -> no active orchestrator: no_active_orchestrator (project lab has no active orchestrator); 10 attempt(s), waiting 26m, 1 delivery(ies) from lab-1 (inspect: `ao report log --report rpt_64ce3fa7-a298-45a3-9272-c767f1de1129`)
+[exit 0]
+$ ao report log --session lab-1
+2026-12-25T01:40:14Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending (emitted)
+2026-12-25T01:45:14Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:45:14Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T01:45:19Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:45:19Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T01:45:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:45:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T01:45:49Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:45:49Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T01:46:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:46:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T01:47:49Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:47:49Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T01:50:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:50:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T01:55:49Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T01:55:49Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T02:01:09Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T02:01:09Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T02:06:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T02:06:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+[exit 0]
+
+07:37:10 started an orchestrator for the project
+$ ao report log --session lab-1 --limit 4
+2026-12-25T02:06:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T02:06:29Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> pending (deferred): project lab has no active orchestrator
+2026-12-25T02:11:49Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  pending -> claimed (claimed)
+2026-12-25T02:11:51Z  rpt_64ce3fa7-a298-45a3-9272-c767f1de1129  lab-1  claimed -> acknowledged (acknowledged)
+[exit 0]
+$ ao doctor   (Deliveries section)
+Deliveries:
+PASS report-deliveries: no stuck or failed report deliveries (7d: 1 acknowledged, 0 pending, 0 failed)
+[exit 0]
+
+finished 07:42:04
